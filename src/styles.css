@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "../node_modules/flowbite";
+
+
+
+body {
+background-color: var(--color-gray-100);
+font-family: "Cairo", sans-serif !important;
+}

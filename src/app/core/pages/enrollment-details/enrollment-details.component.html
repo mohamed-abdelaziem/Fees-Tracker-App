@@ -1,0 +1,474 @@
+@if (getEnrollmentLoading() || batcheLoading() || deleteEnrollmentLoading()) {
+  <app-global-loader></app-global-loader>
+} @else {
+
+<div class="min-h-screen bg-gray-100 px-3 py-4 md:p-10">
+
+  <div class="mx-auto max-w-7xl bg-white shadow-xl rounded-2xl p-4 md:p-8">
+
+    <!-- HEADER -->
+
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b pb-6 mb-6 gap-4">
+
+      <div>
+        <h1 class="text-xl md:text-3xl font-bold text-gray-800">
+          {{ enrollment.studentName }}
+        </h1>
+
+        <p class="text-gray-500 mt-1 text-sm md:text-base">
+          <i class="fa-solid fa-phone mr-2"></i>{{ enrollment.contactNo }}
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 md:gap-4 w-full md:w-auto">
+
+        <button
+        (click)="setToUpdate(enrollment)"
+          class="bg-green-500 cursor-pointer hover:bg-green-600 text-white px-3 md:px-4 py-2 rounded text-sm md:text-base w-full md:w-auto transition">
+          <i class="fa-solid fa-pen mr-1 md:mr-2"></i>Edit
+        </button>
+
+        <button
+        (click)="deleteEnrollmentById()"
+          class="bg-red-500 cursor-pointer hover:bg-red-600 text-white px-3 md:px-4 py-2 rounded text-sm md:text-base w-full md:w-auto transition">
+          <i class="fa-solid fa-trash mr-1 md:mr-2"></i>Delete
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
+
+      <div class="bg-gray-50 p-4 md:p-6 rounded-xl">
+        <p class="text-gray-500 text-xs md:text-sm">Total Fees</p>
+        <p class="text-lg md:text-2xl font-bold text-gray-800 mt-2">
+          {{ enrollment.totalFees }} EGP
+        </p>
+      </div>
+
+      <div class="bg-gray-50 p-4 md:p-6 rounded-xl">
+        <p class="text-gray-500 text-xs md:text-sm">Total Received</p>
+        <p class="text-lg md:text-2xl font-bold text-green-600 mt-2">
+          {{ enrollment.totalReceived }} EGP
+        </p>
+      </div>
+
+      <div class="bg-gray-50 p-4 md:p-6 rounded-xl">
+        <p class="text-gray-500 text-xs md:text-sm">Remaining</p>
+        <p class="text-lg md:text-2xl font-bold text-red-500 mt-2">
+          {{ enrollment.totalFees - enrollment.totalReceived }} EGP
+        </p>
+      </div>
+
+    </div>
+
+
+    <!-- PAYMENT PROGRESS -->
+
+    <div class="mb-10">
+
+      <div class="flex justify-between mb-2">
+        <p class="font-semibold text-gray-700 text-sm md:text-base">
+          Payment Progress
+        </p>
+
+        <p class="text-sm text-gray-500">
+          {{ paymentPercentage }}%
+        </p>
+      </div>
+
+      <div class="w-full bg-gray-200 rounded-full h-3">
+
+        <div
+          class="h-3 rounded-full transition-all duration-500"
+          [ngClass]="{
+            'bg-red-500': paymentPercentage < 30,
+            'bg-yellow-500': paymentPercentage >= 30 && paymentPercentage < 70,
+            'bg-green-500': paymentPercentage >= 70
+          }"
+          [style.width.%]="paymentPercentage">
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- INSTALLMENTS -->
+
+    <h2 class="text-lg md:text-xl font-semibold text-gray-800 mb-4">
+      Installments
+    </h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-10">
+
+      <div class="bg-green-50 p-4 md:p-6 rounded-xl text-center">
+        <p class="text-gray-500 text-xs md:text-sm">EMI 1</p>
+        <p class="text-lg md:text-xl font-bold mt-2">
+          {{ enrollment.emi1 }} EGP
+        </p>
+      </div>
+
+      <div class="bg-green-50 p-4 md:p-6 rounded-xl text-center">
+        <p class="text-gray-500 text-xs md:text-sm">EMI 2</p>
+        <p class="text-lg md:text-xl font-bold mt-2">
+          {{ enrollment.emi2 }} EGP
+        </p>
+      </div>
+
+      <div class="bg-green-50 p-4 md:p-6 rounded-xl text-center">
+        <p class="text-gray-500 text-xs md:text-sm">EMI 3</p>
+        <p class="text-lg md:text-xl font-bold mt-2">
+          {{ enrollment.emi3 }} EGP
+        </p>
+      </div>
+
+    </div>
+
+
+    <!-- STATUS -->
+
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+
+      <div class="text-gray-500 text-sm md:text-base">
+        Batch ID :
+        <span class="font-semibold text-gray-700">
+          {{ enrollment.batchId }}
+        </span>
+      </div>
+
+      <span
+        class="text-white px-4 py-1 rounded-full text-sm font-medium w-fit"
+        [ngClass]="{
+          'bg-red-500': enrollment.status == 'Not Paid',
+          'bg-green-500': enrollment.status == 'Full Paid',
+          'bg-yellow-500': enrollment.status == 'Partial Paid'
+        }">
+
+        {{ enrollment.status }}
+
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+}
+
+
+ <!-- enrollment form -->
+
+  <div
+    #enrollmentModel
+    class="hidden h-screen items-center justify-center bg-black/50 fixed inset-0"
+  >
+    <div class="bg-white rounded w-[95%] md:w-3/4 overflow-auto">
+     
+         <div
+        class="flex items-center mb-6 md:px-4 md:py-2 px-2 py-1 border-b border-yellow-500 justify-between"
+      >
+        <h1 class="text-2xl font-bold text-yellow-600 line-clamp-1">Update Enrollment</h1>
+
+        <i (click)="onCloseModel()" class="fa fa-xmark cursor-pointer"></i>
+      </div>
+      
+      <form
+        [formGroup]="enrollmentForm"
+        class="md:px-4 md:py-2 px-2 py-1 grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
+        <div class="student-name w-full flex flex-col gap-2">
+          <label for="studentName" class="text-gray-700 font-semibold">Student Name:</label>
+          <input
+            id="studentName"
+            type="text"
+            formControlName="studentName"
+            placeholder="Please Enter Student Name...."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+
+          @if (
+            enrollmentForm.get('studentName')?.invalid && enrollmentForm.get('studentName')?.touched
+          ) {
+            @if (enrollmentForm.get('studentName')?.getError('required')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">studentName Required</span>
+              </div>
+            }
+
+            @if (enrollmentForm.get('studentName')?.getError('minlength')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">studentName Must Be At Least 4 Chars</span>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="contactNo w-full flex flex-col gap-2">
+          <label for="contactNo" class="text-gray-700 font-semibold">Contact No:</label>
+          <input
+            id="contactNo"
+            type="tel"
+            formControlName="contactNo"
+            placeholder="Please Enter contact No....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+          @if (
+            enrollmentForm.get('contactNo')?.invalid && enrollmentForm.get('contactNo')?.touched
+          ) {
+            @if (enrollmentForm.get('contactNo')?.getError('required')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">contactNo Required</span>
+              </div>
+            }
+
+            @if (enrollmentForm.get('contactNo')?.getError('minlength')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">contactNo Must Be 10 Digits</span>
+              </div>
+            }
+
+            @if (enrollmentForm.get('contactNo')?.getError('maxlength')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">contactNo Must Be 10 Digits</span>
+              </div>
+            }
+          }
+        </div>
+
+        <div class="totalFees w-full flex flex-col gap-2">
+          <label for="totalFees" class="text-gray-700 font-semibold">Total Fees:</label>
+          <input
+            id="totalFees"
+            type="number"
+            formControlName="totalFees"
+            placeholder="Please Enter Total Fees....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+
+          @if (
+            enrollmentForm.get('totalFees')?.invalid && enrollmentForm.get('totalFees')?.touched
+          ) {
+            @if (enrollmentForm.get('totalFees')?.getError('required')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">totalFees Required</span>
+              </div>
+            }
+          }
+
+        
+        </div>
+        <div class="emi1 w-full flex flex-col gap-2">
+          <label for="emi1" class="text-gray-700 font-semibold">Emi1:</label>
+          <input
+            id="emi1"
+            type="number"
+            formControlName="emi1"
+            placeholder="Please Enter Emi1....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+          @if (enrollmentForm.get('emi1')?.errors && enrollmentForm.get('emi1')?.touched) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">Emi1 Is Required</span>
+            </div>
+          }
+
+          @if (enrollmentForm.errors?.['emiGreaterThanReceived']) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Received </span>
+            </div>
+
+          }
+           @if (enrollmentForm.errors?.['emiGreaterThanFees']) {
+   
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Fees</span>
+            </div>
+          }
+
+
+
+          @if (enrollmentForm.errors?.['emiTotalNotEqualTotalFees']) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must Be Equal The Total Fees</span>
+            </div>
+
+          }
+
+          <!--  -->
+        </div>
+        <div class="emi2 w-full flex flex-col gap-2">
+          <label for="emi2" class="text-gray-700 font-semibold">Emi2:</label>
+          <input
+            id="emi2"
+            type="number"
+            formControlName="emi2"
+            placeholder="Please Enter Emi2....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+          @if (enrollmentForm.get('emi2')?.errors && enrollmentForm.get('emi2')?.touched) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">Emi2 Is Required</span>
+            </div>
+          }
+           @if (enrollmentForm.errors?.['emiGreaterThanFees']) {
+   
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Fees</span>
+            </div>
+          }
+
+          @if (enrollmentForm.errors?.['emiGreaterThanReceived']) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Received </span>
+            </div>
+
+          }
+        </div>
+        <div class="emi3 w-full flex flex-col gap-2">
+          <label for="emi3" class="text-gray-700 font-semibold">Emi3:</label>
+          <input
+            id="emi3"
+            type="number"
+            formControlName="emi3"
+            placeholder="Please Enter Emi3....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+
+          @if (enrollmentForm.get('emi3')?.errors && enrollmentForm.get('emi3')?.touched) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">Emi3 Is Required</span>
+            </div>
+          }
+          @if (enrollmentForm.errors?.['emiGreaterThanFees']) {
+   
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Fees</span>
+            </div>
+          }
+
+          @if (enrollmentForm.errors?.['emiGreaterThanReceived']) {
+            <div
+              class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium"> EMI total must not exceed Total Received </span>
+            </div>
+
+          }
+        </div>
+        <div class="totalReceived w-full flex flex-col gap-2">
+          <label for="totalReceived" class="text-gray-700 font-semibold">Total Received:</label>
+          <input
+            id="totalReceived"
+            type="number"
+            formControlName="totalReceived"
+            placeholder="Please Enter totalReceived....."
+            class="w-full py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+
+          @if (
+            enrollmentForm.get('totalReceived')?.invalid &&
+            enrollmentForm.get('totalReceived')?.touched
+          ) {
+            @if (enrollmentForm.get('totalReceived')?.getError('required')) {
+              <div
+                class="p-4 my-2 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+                role="alert"
+              >
+                <span class="font-medium">totalReceived Required</span>
+              </div>
+            }
+          }
+
+       
+
+         
+        </div>
+        <div class="batchId w-full flex flex-col gap-2">
+          <label for="batchId" class="text-gray-700 font-semibold">Batch Name:</label>
+          <select
+            formControlName="batchId"
+            name="batchId"
+            id="batchId"
+            class="focus:ring-0 focus:border-green-500 rounded"
+          >
+            <option selected disabled value="">Select The Batch</option>
+            @for (item of bathceList; track $index) {
+              <option [value]="item.batchId">{{ item.batchName }}</option>
+            }
+          </select>
+        </div>
+
+     
+          <button
+            (click)="updateEnrollment()"
+            [disabled]="enrollmentForm.invalid || enrollmentForm.errors"
+            type="submit"
+            class="md:px-4 disabled:opacity-50 md:py-2 px-2 py-1 block w-full col-span-2 rounded text-white bg-yellow-600 hover:bg-yellow-700 duration-500 transition-all cursor-pointer"
+          >
+            @if (updateEnrollmentLoading()) {
+              Loading....
+            } @else {
+              Update Enrollment
+            }
+          </button>
+        
+      </form>
+    </div>
+  </div>
+
+
+
+

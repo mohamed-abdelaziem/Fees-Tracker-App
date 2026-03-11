@@ -1,0 +1,94 @@
+<div class="min-h-screen flex items-center justify-center md:p-6">
+  <div id="form" class="bg-white shadow-xl rounded-xl p-8 w-full max-w-md">
+    <!-- Title -->
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-bold text-green-600">Fees Tracking</h1>
+      <p class="text-gray-500 text-sm">Login to your account</p>
+    </div>
+
+    <!-- Form -->
+    <form (submit)="onSubmit()" [formGroup]="loginForm" class="space-y-5">
+      <!-- Username -->
+      <div>
+        <label for="userName" class="text-gray-700 text-sm font-medium">Username</label>
+        <div class="relative mt-1">
+          <span class="absolute left-3 top-3 text-gray-400">
+            <i class="fa-solid fa-user"></i>
+          </span>
+          <input
+            id="userName"
+            type="text"
+            formControlName="userName"
+            placeholder="Enter your name"
+            class="w-full pl-10 pr-4 py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+        </div>
+
+        @if (loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched) {
+          @if (loginForm.get('userName')?.getError('required')) {
+            <div
+              class="p-4 my-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">User Name Required</span>
+            </div>
+          }
+
+          @if (loginForm.get('userName')?.getError('minlength')) {
+            <div
+              class="p-4 my-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">User Name Must Be At Least 4 Chars</span>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="password" class="text-gray-700 text-sm font-medium">Password</label>
+        <div class="relative mt-1">
+          <span class="absolute left-3 top-3 text-gray-400">
+            <i class="fa-solid fa-lock"></i>
+          </span>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            class="w-full pl-10 pr-4 py-2 border rounded focus:ring-0 focus:border-green-400"
+          />
+        </div>
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          @if (loginForm.get('password')?.getError('required')) {
+            <div
+              class="p-4 my-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">Password Required</span>
+            </div>
+          }
+
+          @if (loginForm.get('password')?.getError('minlength')) {
+            <div
+              class="p-4 my-4 text-sm text-fg-danger-strong rounded-base bg-danger-soft"
+              role="alert"
+            >
+              <span class="font-medium">Password Must Be At Least 4 Chars</span>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Button -->
+      <button
+        [disabled]="loginForm.invalid || loginForm.invalid"
+        type="submit"
+        class="cursor-pointer disabled:opacity-50 w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 transition duration-300"
+      >
+        Login
+      </button>
+    </form>
+  </div>
+</div>
